@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:mynotes/data/data.dart';
+
+import 'package:provider/provider.dart';
+
+getfolderlength(BuildContext context) async {
+  var controller = context.read<Data>();
+
+  controller.foldersdata.forEach((element) async {
+    var response = await mySql.readdata(
+      "SELECT* FROM `notes` WHERE `key` = '${element["name"]}' ",
+    );
+
+    controller.noteslength.addAll({
+      "${element['name']}": controller.notesdata.length,
+    });
+  });
+}
+  
+
+///
+  requestStoragePermission() async {
+    var status = await Permission.storage.status;
+
+    if (status.isDenied) {
+      // أول مرة أو المستخدم رفض قبل كده
+      status = await Permission.storage.request();
+      status = await Permission.manageExternalStorage.request();
+    }
+
+    if (status.isGranted) {
+      print("تم منح صلاحية التخزين");
+
+      // هنا تقدر تتعامل مع الملفات
+    } else if (status.isPermanentlyDenied) {
+      // المستخدم اختار "Don’t ask again"
+      openAppSettings();
+      return; // يفتح إعدادات التطبيق
+    }
+  }
+
+
+
+
+
+ // for (int i = 0; i < controller.foldersdata.length; i++)  {
+ //   await controller.getnotesdata(controller.foldersdata[i]["name"]);
+  //  controller.noteslength = {
+   //   "${controller.foldersdata[i]["name"]}": controller.notesdata.length,
+   // };
+  //}
