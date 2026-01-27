@@ -1,10 +1,11 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:mynotes/data/data.dart';
+import 'package:mynotes/data/folderCubit/folders_cubit.dart';
+import 'package:mynotes/global.dart';
 
 import 'package:provider/provider.dart';
 
-onlongpress(BuildContext context, folderdata) {
+onlongpress(BuildContext context, Map<String , dynamic> folderdata) {
   GlobalKey<FormState> editkey = GlobalKey();
   bool validate = true;
   TextEditingController editcontroller = TextEditingController(
@@ -17,12 +18,7 @@ onlongpress(BuildContext context, folderdata) {
     dialogType: DialogType.question,
     //Delete button
     btnCancelOnPress: () async {
-      var controller = context.read<Folderprovider>();
-
-      await mySql.deletedata(
-        "DELETE FROM Folders WHERE id = ${folderdata['id']}",
-      );
-      controller.getfolderdata();
+      await context.read<FoldersCubit>().deleteFolder(folderId: folderdata['id']);
     },
     //edit button
     btnOkOnPress: () {
@@ -51,16 +47,9 @@ onlongpress(BuildContext context, folderdata) {
             actions: [
               TextButton(
                 onPressed: () async {
-                  var controller = context.read<Folderprovider>();
-                  try {
-                    await mySql.updatedata(
-                      "UPDATE Folders SET name = '${editcontroller.text}' WHERE id = ${folderdata['id']};",
-                    );
-                  } catch (e) {
-                    validate = false;
-                  }
+                  
+                  context.read<FoldersCubit>().editFoldername(folderId: folderdata['id'] , folderName: editcontroller.text);
                   if (editkey.currentState!.validate()) {
-                    await controller.getfolderdata();
                     Navigator.of(context).pop();
                   }
 
@@ -85,6 +74,11 @@ onlongpress(BuildContext context, folderdata) {
   ).show();
 }
 
+
+
+
+
+
 deleteall(BuildContext context) {
   return AwesomeDialog(
     context: context,
@@ -93,7 +87,8 @@ deleteall(BuildContext context) {
     btnCancelOnPress: () {},
     btnOkOnPress: () async {
       mySql.deletedata("DELETE FROM Folders");
-      await context.read<Folderprovider>().getfolderdata();
+      mySql.deletedata("DELETE FROM notes");
+      await context.read<FoldersCubit>().getfolderdata();
     },
   ).show();
 }

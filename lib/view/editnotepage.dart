@@ -1,12 +1,12 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:mynotes/data/data.dart';
+import 'package:mynotes/Custom/custom_widgets.dart';
+import 'package:mynotes/data/notesCubit/notes_cubit.dart';
+import 'package:mynotes/global.dart';
 import 'package:mynotes/view/SETTINGS/notes_sittings.dart';
 import 'package:mynotes/view/custom%20view/alertdialog.dart';
-
 import 'package:provider/provider.dart';
 
-// ignore: must_be_immutable
 class EditNotePage extends StatefulWidget {
   final Map data;
   const EditNotePage({super.key, required this.data});
@@ -19,15 +19,6 @@ class MyEditNotePage extends State<EditNotePage> {
   TextEditingController titlecontroller = TextEditingController();
   TextEditingController contentcontroller = TextEditingController();
   GlobalKey<FormState> titlekey = GlobalKey();
-  List<MaterialColor> colors = [
-    Colors.red,
-    Colors.blue,
-    Colors.grey,
-    Colors.green,
-    Colors.pink,
-    Colors.yellow,
-  ];
-  List colorsname = ["red", 'blue', 'grey', 'green', "pink", "yellow"];
 
   @override
   void initState() {
@@ -55,83 +46,62 @@ class MyEditNotePage extends State<EditNotePage> {
           child: ListView(
             children: [
               SizedBox(height: 10),
-              TextFormField(
-                validator: (value) {
-                  if (value!.isEmpty) {
-                    return "Enter title name";
-                  }
-                  return null;
-                },
+
+              CustomTextFormField(
                 controller: titlecontroller,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  border: OutlineInputBorder(),
-                ),
+                labelText: 'Title',
+                validator: (value) {
+                  return (value!.isEmpty) ? "Enter title name" : null;
+                },
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              CustomTextFormField(
                 controller: contentcontroller,
-                decoration: const InputDecoration(
-                  labelText: 'Content',
-                  border: OutlineInputBorder(),
-                ),
+                labelText: 'Content',
                 maxLines: 12,
               ),
+
               Row(
                 children: [
                   const Text("Choose Note Color:"),
                   const SizedBox(width: 5),
                   IconButton(
-                    onPressed: () {
-                      showDialog(
+                    onPressed: () async{
+                    await  showDialog(
                         context: context,
                         builder: (context) => ChooseColorAlertDialog(),
                       );
+                      setState(() {});
                     },
                     icon: const Icon(Icons.color_lens),
                   ),
                   Expanded(
-                    child: Consumer<Notesprovider>(
-                      builder: (context, controller, i) {
-                        return Container(
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: notecolor(
-                              controller.noteColor ?? widget.data['color'],
-                            ),
-                            borderRadius: BorderRadius.circular(100),
-                          ),
-                        );
-                      },
+                    child: Container(
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color:(currentColor==null) ? notecolor( widget.data['color'] ) : notecolor(currentColor),
+                        borderRadius: BorderRadius.circular(100),
+                      ),
                     ),
                   ),
                 ],
               ),
               SizedBox(height: 20),
               Center(
-                child: Consumer<Notesprovider>(
-                  builder: (context, controller, index) {
-                    return AnimatedButton(
-                      pressEvent: () async {
-                        if (titlekey.currentState!.validate()) {
-                          await mySql.updatedata("""
-                         UPDATE notes SET
-                         `title` = '${titlecontroller.text}',
-                         `color` = '${controller.noteColor}',
-                         `content`  =  '${contentcontroller.text}'
-                           WHERE id = ${widget.data['id']};
-                                              """);
-
-                          await controller.getnotedata(widget.data['id']);
-                          await controller.getnotesdata();
-                          Navigator.of(context).pop();
-                          controller.noteColor = null;
-                        }
-                      },
-                      width: 140,
-                      text: "Edit",
-                    );
+                child: AnimatedButton(
+                  pressEvent: () async {
+                    if (titlekey.currentState!.validate()) {
+                     await context.read<NotesCubit>().editnote(
+                        title: titlecontroller.text,
+                        content: contentcontroller.text,
+                        id: widget.data['id'],
+                        color: currentColor ?? widget.data['color']
+                      );
+                      Navigator.of(context).pop();
+                    }
                   },
+                  width: 140,
+                  text: "Edit",
                 ),
               ),
             ],

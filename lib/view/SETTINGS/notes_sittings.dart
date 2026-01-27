@@ -1,12 +1,16 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:mynotes/data/data.dart';
+import 'package:mynotes/data/folderCubit/folders_cubit.dart';
+import 'package:mynotes/data/notesCubit/notes_cubit.dart';
+import 'package:mynotes/global.dart';
 import 'package:mynotes/view/editnotepage.dart';
 import 'package:provider/provider.dart';
 
-onlongpressN(BuildContext context, notesdata) {
-  var notescontroller = context.read<Notesprovider>();
-  var foldercontroller = context.read<Folderprovider>();
+onlongpressN(BuildContext context, Map notesdata) {
+
+  var notescontroller = context.read<NotesCubit>();
+  var foldercontroller = context.read<FoldersCubit>();
+  
   AwesomeDialog(
     title: "${notesdata["title"]}",
     context: context,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mynotes/data/data.dart';
-import 'package:provider/provider.dart';
+import 'package:mynotes/global.dart';
 
 class ChooseColorAlertDialog extends StatefulWidget {
   const ChooseColorAlertDialog({super.key});
@@ -12,14 +11,13 @@ class ChooseColorAlertDialog extends StatefulWidget {
 class _AlertDialogWidgetState extends State<ChooseColorAlertDialog> {
   @override
   Widget build(BuildContext context) {
-    return Consumer<Notesprovider>(
-      builder: (context, controller, widg) {
-        return AlertDialog(
+    return  AlertDialog(
           title: const Text("Choose Note Color"),
           content: SizedBox(
             height: 200,
+            width: double.maxFinite,
             child: GridView.builder(
-              itemCount: controller.myColors.length,
+              itemCount: colors.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 crossAxisSpacing: 11,
@@ -29,13 +27,13 @@ class _AlertDialogWidgetState extends State<ChooseColorAlertDialog> {
                 return InkWell(
                   borderRadius: const BorderRadius.all(Radius.circular(100)),
                   onTap: () {
-                    controller.noteColor = controller.myColorsName[i];
-                    controller.mynotivy();
+                    currentColor = colorsname[i];
                     Navigator.of(context).pop();
                   },
-                  child: Container(
+                  child:
+                   Container(
                     decoration: BoxDecoration(
-                      color: controller.myColors[i],
+                      color: colors[i],
                       borderRadius: const BorderRadius.all(
                         Radius.circular(100),
                       ),
@@ -46,7 +44,6 @@ class _AlertDialogWidgetState extends State<ChooseColorAlertDialog> {
             ),
           ),
         );
-      },
-    );
+    
   }
 }

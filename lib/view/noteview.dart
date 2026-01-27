@@ -1,138 +1,85 @@
 import 'package:flutter/material.dart';
-import 'package:mynotes/data/data.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mynotes/Custom/custom_widgets.dart';
+import 'package:mynotes/data/notesCubit/notes_cubit.dart';
+import 'package:mynotes/data/notesCubit/notes_state.dart';
 import 'package:mynotes/view/SETTINGS/notes_sittings.dart';
-import 'package:mynotes/view/editnotepage.dart';
-import 'package:provider/provider.dart';
 
-class Noteview extends StatefulWidget {
-  final int noteId;
-
-  const Noteview({super.key, required this.noteId});
-  @override
-  State<Noteview> createState() => MyNoteview();
-}
-
-class MyNoteview extends State<Noteview> {
-  @override
-  void initState() {
-    context.read<Notesprovider>().getnotedata(widget.noteId);
-    super.initState();
-  }
+class Noteview extends StatelessWidget {
+  final int index;
+  const Noteview({super.key, required this.index});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<Notesprovider>(
-      builder: (context, controller, i) {
-        return Scaffold(
-          body: (controller.notedetail.isEmpty)
-              ? Center(child: CircularProgressIndicator())
-              : ListView(
-                  children: [
-                    Row(
-                      children: [
-                        SizedBox(width: 10),
-                        IconButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          icon: Icon(Icons.arrow_back, size: 30),
-                        ),
-                      ],
-                    ),
+    return Scaffold(
+      body: ListView(
+        children: [
+          Row(
+            children: [
+              SizedBox(width: 10),
+              IconButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                icon: Icon(Icons.arrow_back, size: 30),
+              ),
+            ],
+          ),
 
-                    SizedBox(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Card(
-                          color: notecolor(controller.notedetail[0]['color']),
-                          child: Container(
-                            margin: EdgeInsets.all(30),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.max,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: SelectableText(
-                                        controller.notedetail[0]['title'],
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 20,
-                                          decoration: TextDecoration.underline,
-                                          decorationColor: Colors.white,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-
-                                    Column(
-                                      children: [
-                                        Row(
-                                          children: [
-                                            IconButton(
-                                              onPressed: () async {
-                                                await Navigator.of(
-                                                  context,
-                                                ).push(
-                                                  MaterialPageRoute(
-                                                    builder: (context) =>
-                                                        EditNotePage(
-                                                          data: controller
-                                                              .notedetail[0],
-                                                        ),
-                                                  ),
-                                                );
-                                              },
-                                              icon: Icon(
-                                                Icons.edit,
-                                                size: 20,
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                // SizedBox(height: 30),
-                                Divider(thickness: 1, color: Colors.white),
-
-                                SizedBox(height: 20),
-
-                                SelectableText(
-                                  "- ${controller.notedetail[0]['content']}",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 20,
-                                  ),
-                                ),
-                                SizedBox(height: 20),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    SelectableText(
-                                      controller.notedetail[0]['time'],
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+          SizedBox(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: BlocBuilder<NotesCubit, NotesState>(
+                builder: (context, state) {
+                  if (state is NotesLoading) {
+                    return Center(child: CircularProgressIndicator());
+                  } else if (state is NotesLoaded) {
+                    var controller = state.notesData[index];
+                    return Card(
+                      color: notecolor(controller['color']),
+                      child: Container(
+                        margin: EdgeInsets.all(30),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            //title
+                            TitleRow(data: controller),
+                            Divider(thickness: 1, color: Colors.white),
+                            SizedBox(height: 20),
+                            // content
+                            SelectableText(
+                              controller['content'],
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                              ),
                             ),
-                          ),
+                            SizedBox(height: 20),
+                            //time
+                            Align(
+                              alignment: Alignment.bottomRight,
+                              child: SelectableText(
+                                controller['time'],
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-        );
-      },
+                    );
+                  } else {
+                    return Text("Error");
+                  }
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

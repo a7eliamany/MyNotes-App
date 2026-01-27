@@ -1,64 +1,57 @@
 import 'package:flutter/material.dart';
-import 'package:mynotes/auth/Signup.dart';
-import 'package:mynotes/auth/login.dart';
-import 'package:mynotes/data/data.dart';
-import 'package:mynotes/view/Settings.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:mynotes/data/folderCubit/folders_cubit.dart';
+import 'package:mynotes/data/notesCubit/notes_cubit.dart';
+import 'package:mynotes/data/themeMode_cubit/theme_mode_cubit.dart';
+import 'package:mynotes/data/themeMode_cubit/theme_mode_state.dart';
+import 'package:mynotes/view/settings.dart';
 import 'package:mynotes/view/addnotepage.dart';
 import 'package:mynotes/view/home.dart';
-import 'package:provider/provider.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 SharedPreferences? sharedPreferences;
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  sharedPreferences = await SharedPreferences.getInstance();
 
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (context) => Notesprovider()),
-        ChangeNotifierProvider(create: (context) => Folderprovider()),
-        ChangeNotifierProvider(create: (context) => Darkmode()),
-      ],
-      child: MyApp(),
+  HydratedBloc.storage = await HydratedStorage.build(
+    storageDirectory: HydratedStorageDirectory(
+      (await getTemporaryDirectory()).path,
     ),
   );
+
+  sharedPreferences = await SharedPreferences.getInstance();
+  runApp(MyApp());
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => MyApp7();
-}
-
-class MyApp7 extends State<MyApp> {
-  @override
-  void initState() {
-    context.read<Darkmode>().initstate();
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Consumer<Darkmode>(
-      builder: (context, controller, i) {
-        return MaterialApp(
-          routes: {
-            "login": (context) => LoginPage(),
-            "signup": (context) => Signup(),
-            "home": (context) => HomePage(),
-            "settings": (context) => Settings(),
-            "addNotePage": (context) => AddNotePage(),
-          },
-
-          debugShowCheckedModeBanner: false,
-          themeMode: controller.mode,
-          darkTheme: controller.current_darkthemedata,
-          theme: controller.current_lighthemedata,
-          home: HomePage(),
-        );
-      },
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => FoldersCubit()..getfolderdata()),
+        BlocProvider(create: (context) => NotesCubit()),
+        BlocProvider(create: (context) => ThemeModeCubit()),
+      ],
+      child: BlocBuilder<ThemeModeCubit, ThemeModeState>(
+        builder: (context, state) {
+          return MaterialApp(
+            routes: {
+              "home": (context) => HomePage(),
+              "settings": (context) => Settings(),
+              "addNotePage": (context) => AddNotePage(),
+            },
+            debugShowCheckedModeBanner: false,
+            themeMode: context.read<ThemeModeCubit>().themeMode ,
+            darkTheme: context.read<ThemeModeCubit>().currentDarkTheme,
+            theme: context.read<ThemeModeCubit>().currentLightTheme,
+            home: HomePage(),
+          );
+        },
+      ),
     );
   }
 }

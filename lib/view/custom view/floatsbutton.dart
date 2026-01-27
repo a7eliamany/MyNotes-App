@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:mynotes/data/data.dart';
+import 'package:mynotes/data/folderCubit/folders_cubit.dart';
+import 'package:mynotes/global.dart';
 import 'package:mynotes/view/addnotepage.dart';
 import 'package:provider/provider.dart';
 
-// ignore: must_be_immutable
 class HomeFloat extends StatelessWidget {
-  GlobalKey<FormState> foldernamekey = GlobalKey();
+  final GlobalKey<FormState> foldernamekey = GlobalKey();
+  final TextEditingController folderNameController = TextEditingController();
   HomeFloat({super.key});
   @override
   Widget build(BuildContext context) {
@@ -32,23 +33,20 @@ class HomeFloat extends StatelessWidget {
                       children: [
                         SizedBox(height: 8),
                         TextFormField(
+                          controller: folderNameController,
+
                           validator: (value) {
-                            var controller = context.read<Folderprovider>();
-                            controller.folderName = value ?? '';
                             final nameRegex = RegExp(r'^\S.*\S$|^\S$');
-                            if (controller.folderName.isEmpty) {
+                            if (value!.isEmpty) {
                               return "Folder Name Can`t be Empty";
-                            } else if (!nameRegex.hasMatch(
-                              controller.folderName,
-                            )) {
+                            } else if (!nameRegex.hasMatch(value)) {
                               return "enter valid name !";
-                            } else if (controller.validate < 1) {
+                            } else if (folderIsExisit) {
                               return "Folder name is already exist";
                             } else {
                               return null;
                             }
                           },
-
                           decoration: InputDecoration(
                             hint: Text("Name"),
                             border: OutlineInputBorder(),
@@ -61,25 +59,22 @@ class HomeFloat extends StatelessWidget {
                 actions: [
                   TextButton(
                     onPressed: () async {
-                      var folderController = context.read<Folderprovider>();
-
-                      if (!foldernamekey.currentState!.validate()) {
-                        return;
-                      }
-
-                      await folderController.addfolder();
+                      
                       if (foldernamekey.currentState!.validate()) {
-                        Navigator.of(context).pop();
+                        await context.read<FoldersCubit>().addfolder(
+                          folderNameController.text.trim(),
+                        );
+                        if (foldernamekey.currentState!.validate()) {
+                          Navigator.of(context).pop();
+                        }
+                        
                       }
-
-                      folderController.validate = 1;
+                      folderIsExisit=false;
                     },
                     child: Text(
                       "Add",
                       style: TextStyle(
-                        color: context.read<Darkmode>().moode
-                            ? null
-                            : Colors.white,
+                        
                       ),
                     ),
                   ),
@@ -90,9 +85,9 @@ class HomeFloat extends StatelessWidget {
                     child: Text(
                       "Cancel",
                       style: TextStyle(
-                        color: context.read<Darkmode>().moode
-                            ? null
-                            : Colors.white,
+                        // color: !sharedPreferences!.getBool("darkmode")!
+                        //     ? null
+                        //     : Colors.white,
                       ),
                     ),
                   ),

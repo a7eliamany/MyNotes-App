@@ -1,6 +1,9 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:mynotes/data/data.dart';
+import 'package:mynotes/Custom/custom_widgets.dart';
+import 'package:mynotes/data/folderCubit/folders_cubit.dart';
+import 'package:mynotes/data/notesCubit/notes_cubit.dart';
+import 'package:mynotes/global.dart';
 import 'package:mynotes/view/SETTINGS/notes_sittings.dart';
 import 'package:mynotes/view/custom%20view/alertdialog.dart';
 import 'package:provider/provider.dart';
@@ -13,9 +16,11 @@ class AddNotePage extends StatefulWidget {
 }
 
 class _AddNotePageState extends State<AddNotePage> {
-  TextEditingController titlecontroller = TextEditingController();
-  TextEditingController contentcontroller = TextEditingController();
-  GlobalKey<FormState> titlekey = GlobalKey<FormState>();
+  final TextEditingController titlecontroller = TextEditingController();
+
+  final TextEditingController contentcontroller = TextEditingController();
+
+  final GlobalKey<FormState> titlekey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -25,28 +30,19 @@ class _AddNotePageState extends State<AddNotePage> {
         padding: const EdgeInsets.all(16.0),
         child: Form(
           key: titlekey,
-          child: Column(
+          child: ListView(
             children: [
-              TextFormField(
+              CustomTextFormField(
                 validator: (value) {
-                  if (value!.isEmpty) {
-                    return "Enter title name";
-                  }
-                  return null;
+                  return (value!.isEmpty) ? "Enter title name" : null;
                 },
                 controller: titlecontroller,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  border: OutlineInputBorder(),
-                ),
+                labelText: 'title',
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              CustomTextFormField(
                 controller: contentcontroller,
-                decoration: const InputDecoration(
-                  labelText: 'Content',
-                  border: OutlineInputBorder(),
-                ),
+                labelText: 'Content',
                 maxLines: 7,
               ),
               Row(
@@ -54,49 +50,43 @@ class _AddNotePageState extends State<AddNotePage> {
                   const Text("Choose Note Color:"),
                   const SizedBox(width: 5),
                   IconButton(
-                    onPressed: () {
-                      showDialog(
+                    onPressed: () async {
+                      await showDialog(
                         context: context,
                         builder: (context) => ChooseColorAlertDialog(),
                       );
+                      setState(() {});
                     },
                     icon: const Icon(Icons.color_lens),
                   ),
                   Expanded(
-                    child: Consumer<Notesprovider>(
-                      builder: (context, controller, i) {
-                        return Container(
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: notecolor(controller.noteColor),
-                            borderRadius: BorderRadius.circular(100),
-                          ),
-                        );
-                      },
+                    child: Container(
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: notecolor(currentColor),
+                        borderRadius: BorderRadius.circular(100),
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
               Center(
-                child: Consumer<Notesprovider>(
-                  builder: (context, controller, index) {
-                    return AnimatedButton(
-                      pressEvent: () async {
-                        if (titlekey.currentState!.validate()) {
-                          controller.addnotes(
-                            contentcontroller,
-                            titlecontroller,
-                            controller.noteColor,
-                          );
-                          context.read<Folderprovider>().getfolderdata();
-                          Navigator.of(context).pop();
-                        }
-                      },
-                      width: 140,
-                      text: "Add",
-                    );
+                child: AnimatedButton(
+                  pressEvent: () async {
+                    if (titlekey.currentState!.validate()) {
+                      context.read<NotesCubit>().addnotes(
+                        contentcontroller,
+                        titlecontroller,
+                        currentColor ?? "blue",
+                      );
+                      context.read<FoldersCubit>().getfolderdata();
+                      Navigator.of(context).pop();
+                      currentColor = null;
+                    }
                   },
+                  width: 140,
+                  text: "Add",
                 ),
               ),
             ],
